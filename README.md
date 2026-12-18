@@ -1,6 +1,6 @@
 # 拾影
 
-[下载 Android 安装包](https://github.com/xyfergus/Shiying/releases/download/v1.1.0/Shiying-1.1.0.apk) · [查看最新版本](https://github.com/xyfergus/Shiying/releases/latest)
+[下载 Android 安装包](https://github.com/xyfergus/shiying/releases/download/v1.1.0/Shiying-1.1.0.apk) · [查看最新版本](https://github.com/xyfergus/shiying/releases/latest)
 
 在安卓手机上保存 X 和抖音的公开作品视频。支持 Android 10 及以上版本，界面为简体中文。无需登录账号，也无需部署服务器。
 
