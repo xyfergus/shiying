@@ -1,0 +1,18 @@
+<resources>
+    <color name="paper">#F6F8F6</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="ink">#122F2B</color>
+    <color name="secondary">#526D65</color>
+    <color name="subtle">#627870</color>
+    <color name="line">#D8E2DD</color>
+    <color name="accent">#006C55</color>
+    <color name="button">#006C55</color>
+    <color name="button_text">#FFFFFF</color>
+    <color name="mint">#E3F3EB</color>
+    <color name="soft">#E8EFEB</color>
+    <color name="error">#A13723</color>
+    <color name="error_bg">#FFEBE4</color>
+    <color name="ripple">#24166B55</color>
+    <color name="logo_dark">#103D33</color>
+    <bool name="light_bars">true</bool>
+</resources>

@@ -1,0 +1,4 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/bg_block" android:width="48dp" android:height="48dp" />
+    <item android:drawable="@drawable/ic_film" android:width="28dp" android:height="28dp" android:gravity="center" />
+</layer-list>

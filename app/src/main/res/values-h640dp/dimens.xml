@@ -1,0 +1,7 @@
+<resources>
+    <dimen name="hero_height">146dp</dimen>
+    <dimen name="result_hero_height">64dp</dimen>
+    <dimen name="hero_top">12dp</dimen>
+    <dimen name="form_top">24dp</dimen>
+    <dimen name="recent_top">30dp</dimen>
+</resources>
