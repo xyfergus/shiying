@@ -11,6 +11,14 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - name: Check Swift parsers
+        run: bash ios/Tests/checks.sh
+      - name: Public X media smoke test
+        continue-on-error: true
+        run: ios/.build/checks https://x.com/ramblingsloa/status/1753312508062966130
+      - name: Public Douyin media smoke test
+        continue-on-error: true
+        run: ios/.build/checks https://www.douyin.com/video/7719925849093468517
       - name: Build and test in iOS Simulator
         run: bash ios/Tests/ci.sh
       - uses: actions/upload-artifact@v4
@@ -21,9 +29,3 @@ jobs:
             ios/.build/simulator.png
           include-hidden-files: true
           if-no-files-found: error
-      - name: Public X media smoke test
-        continue-on-error: true
-        run: ios/.build/checks https://x.com/ramblingsloa/status/1753312508062966130
-      - name: Public Douyin media smoke test
-        continue-on-error: true
-        run: ios/.build/checks https://www.douyin.com/video/7719925849093468517

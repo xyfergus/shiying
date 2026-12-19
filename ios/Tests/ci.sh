@@ -2,8 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p .build
-xcrun swiftc App/{Downloader,VideoSource}.swift Tests/Checks.swift -o .build/checks
-.build/checks
+if [[ ! -x .build/checks ]]; then bash Tests/checks.sh; fi
 xcrun swift Tests/Fixture.swift "$PWD/.build/fixture.mp4"
 device=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for platform, devices in json.load(sys.stdin)["devices"].items() if "iOS" in platform for d in devices if "iPhone" in d["name"]))')
 xcrun simctl boot "$device" || xcrun simctl bootstatus "$device" -b

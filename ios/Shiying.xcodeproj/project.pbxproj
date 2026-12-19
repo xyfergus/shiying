@@ -1,398 +1,198 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-	<key>archiveVersion</key>
-	<integer>1</integer>
-	<key>classes</key>
-	<dict/>
-	<key>objectVersion</key>
-	<integer>56</integer>
-	<key>objects</key>
-	<dict>
-		<key>000000000000000000000001</key>
-		<dict>
-			<key>isa</key>
-			<string>PBXProject</string>
-			<key>buildConfigurationList</key>
-			<string>000000000000000000000012</string>
-			<key>compatibilityVersion</key>
-			<string>Xcode 14.0</string>
-			<key>developmentRegion</key>
-			<string>zh-Hans</string>
-			<key>knownRegions</key>
-			<array>
-				<string>zh-Hans</string>
-				<string>Base</string>
-				<string>en</string>
-			</array>
-			<key>mainGroup</key>
-			<string>000000000000000000000002</string>
-			<key>productRefGroup</key>
-			<string>000000000000000000000003</string>
-			<key>projectDirPath</key>
-			<string></string>
-			<key>projectRoot</key>
-			<string></string>
-			<key>targets</key>
-			<array>
-				<string>00000000000000000000000E</string>
-			</array>
-		</dict>
-		<key>000000000000000000000002</key>
-		<dict>
-			<key>isa</key>
-			<string>PBXGroup</string>
-			<key>children</key>
-			<array>
-				<string>000000000000000000000004</string>
-				<string>000000000000000000000003</string>
-			</array>
-			<key>sourceTree</key>
-			<string>&lt;group&gt;</string>
-		</dict>
-		<key>000000000000000000000003</key>
-		<dict>
-			<key>isa</key>
-			<string>PBXGroup</string>
-			<key>name</key>
-			<string>Products</string>
-			<key>children</key>
-			<array>
-				<string>000000000000000000000005</string>
-			</array>
-			<key>sourceTree</key>
-			<string>&lt;group&gt;</string>
-		</dict>
-		<key>000000000000000000000004</key>
-		<dict>
-			<key>isa</key>
-			<string>PBXGroup</string>
-			<key>children</key>
-			<array>
-				<string>000000000000000000000006</string>
-				<string>000000000000000000000008</string>
-				<string>00000000000000000000000A</string>
-				<string>00000000000000000000000C</string>
-			</array>
-			<key>path</key>
-			<string>App</string>
-			<key>sourceTree</key>
-			<string>&lt;group&gt;</string>
-		</dict>
-		<key>000000000000000000000005</key>
-		<dict>
-			<key>isa</key>
-			<string>PBXFileReference</string>
-			<key>explicitFileType</key>
-			<string>wrapper.application</string>
-			<key>path</key>
-			<string>Shiying.app</string>
-			<key>sourceTree</key>
-			<string>BUILT_PRODUCTS_DIR</string>
-		</dict>
-		<key>000000000000000000000006</key>
-		<dict>
-			<key>isa</key>
-			<string>PBXFileReference</string>
-			<key>lastKnownFileType</key>
-			<string>sourcecode.swift</string>
-			<key>path</key>
-			<string>Shiying.swift</string>
-			<key>sourceTree</key>
-			<string>&lt;group&gt;</string>
-		</dict>
-		<key>000000000000000000000007</key>
-		<dict>
-			<key>isa</key>
-			<string>PBXBuildFile</string>
-			<key>fileRef</key>
-			<string>000000000000000000000006</string>
-		</dict>
-		<key>000000000000000000000008</key>
-		<dict>
-			<key>isa</key>
-			<string>PBXFileReference</string>
-			<key>lastKnownFileType</key>
-			<string>sourcecode.swift</string>
-			<key>path</key>
-			<string>Downloader.swift</string>
-			<key>sourceTree</key>
-			<string>&lt;group&gt;</string>
-		</dict>
-		<key>000000000000000000000009</key>
-		<dict>
-			<key>isa</key>
-			<string>PBXBuildFile</string>
-			<key>fileRef</key>
-			<string>000000000000000000000008</string>
-		</dict>
-		<key>00000000000000000000000A</key>
-		<dict>
-			<key>isa</key>
-			<string>PBXFileReference</string>
-			<key>lastKnownFileType</key>
-			<string>sourcecode.swift</string>
-			<key>path</key>
-			<string>VideoSource.swift</string>
-			<key>sourceTree</key>
-			<string>&lt;group&gt;</string>
-		</dict>
-		<key>00000000000000000000000B</key>
-		<dict>
-			<key>isa</key>
-			<string>PBXBuildFile</string>
-			<key>fileRef</key>
-			<string>00000000000000000000000A</string>
-		</dict>
-		<key>00000000000000000000000C</key>
-		<dict>
-			<key>isa</key>
-			<string>PBXFileReference</string>
-			<key>lastKnownFileType</key>
-			<string>folder.assetcatalog</string>
-			<key>path</key>
-			<string>Assets.xcassets</string>
-			<key>sourceTree</key>
-			<string>&lt;group&gt;</string>
-		</dict>
-		<key>00000000000000000000000D</key>
-		<dict>
-			<key>isa</key>
-			<string>PBXBuildFile</string>
-			<key>fileRef</key>
-			<string>00000000000000000000000C</string>
-		</dict>
-		<key>00000000000000000000000E</key>
-		<dict>
-			<key>isa</key>
-			<string>PBXNativeTarget</string>
-			<key>name</key>
-			<string>Shiying</string>
-			<key>productName</key>
-			<string>Shiying</string>
-			<key>productReference</key>
-			<string>000000000000000000000005</string>
-			<key>productType</key>
-			<string>com.apple.product-type.application</string>
-			<key>buildConfigurationList</key>
-			<string>000000000000000000000015</string>
-			<key>buildPhases</key>
-			<array>
-				<string>00000000000000000000000F</string>
-				<string>000000000000000000000011</string>
-				<string>000000000000000000000010</string>
-			</array>
-			<key>buildRules</key>
-			<array/>
-			<key>dependencies</key>
-			<array/>
-		</dict>
-		<key>00000000000000000000000F</key>
-		<dict>
-			<key>isa</key>
-			<string>PBXSourcesBuildPhase</string>
-			<key>files</key>
-			<array>
-				<string>000000000000000000000007</string>
-				<string>000000000000000000000009</string>
-				<string>00000000000000000000000B</string>
-			</array>
-			<key>buildActionMask</key>
-			<integer>2147483647</integer>
-			<key>runOnlyForDeploymentPostprocessing</key>
-			<integer>0</integer>
-		</dict>
-		<key>000000000000000000000010</key>
-		<dict>
-			<key>isa</key>
-			<string>PBXResourcesBuildPhase</string>
-			<key>files</key>
-			<array>
-				<string>00000000000000000000000D</string>
-			</array>
-			<key>buildActionMask</key>
-			<integer>2147483647</integer>
-			<key>runOnlyForDeploymentPostprocessing</key>
-			<integer>0</integer>
-		</dict>
-		<key>000000000000000000000011</key>
-		<dict>
-			<key>isa</key>
-			<string>PBXFrameworksBuildPhase</string>
-			<key>files</key>
-			<array/>
-			<key>buildActionMask</key>
-			<integer>2147483647</integer>
-			<key>runOnlyForDeploymentPostprocessing</key>
-			<integer>0</integer>
-		</dict>
-		<key>000000000000000000000012</key>
-		<dict>
-			<key>isa</key>
-			<string>XCConfigurationList</string>
-			<key>buildConfigurations</key>
-			<array>
-				<string>000000000000000000000013</string>
-				<string>000000000000000000000014</string>
-			</array>
-			<key>defaultConfigurationIsVisible</key>
-			<integer>0</integer>
-			<key>defaultConfigurationName</key>
-			<string>Release</string>
-		</dict>
-		<key>000000000000000000000013</key>
-		<dict>
-			<key>isa</key>
-			<string>XCBuildConfiguration</string>
-			<key>name</key>
-			<string>Debug</string>
-			<key>buildSettings</key>
-			<dict>
-				<key>SDKROOT</key>
-				<string>iphoneos</string>
-				<key>IPHONEOS_DEPLOYMENT_TARGET</key>
-				<string>16.0</string>
-				<key>SWIFT_VERSION</key>
-				<string>5.0</string>
-				<key>CLANG_ENABLE_MODULES</key>
-				<string>YES</string>
-				<key>SWIFT_ACTIVE_COMPILATION_CONDITIONS</key>
-				<string>DEBUG</string>
-				<key>SWIFT_OPTIMIZATION_LEVEL</key>
-				<string>-Onone</string>
-			</dict>
-		</dict>
-		<key>000000000000000000000014</key>
-		<dict>
-			<key>isa</key>
-			<string>XCBuildConfiguration</string>
-			<key>name</key>
-			<string>Release</string>
-			<key>buildSettings</key>
-			<dict>
-				<key>SDKROOT</key>
-				<string>iphoneos</string>
-				<key>IPHONEOS_DEPLOYMENT_TARGET</key>
-				<string>16.0</string>
-				<key>SWIFT_VERSION</key>
-				<string>5.0</string>
-				<key>CLANG_ENABLE_MODULES</key>
-				<string>YES</string>
-			</dict>
-		</dict>
-		<key>000000000000000000000015</key>
-		<dict>
-			<key>isa</key>
-			<string>XCConfigurationList</string>
-			<key>buildConfigurations</key>
-			<array>
-				<string>000000000000000000000016</string>
-				<string>000000000000000000000017</string>
-			</array>
-			<key>defaultConfigurationIsVisible</key>
-			<integer>0</integer>
-			<key>defaultConfigurationName</key>
-			<string>Release</string>
-		</dict>
-		<key>000000000000000000000016</key>
-		<dict>
-			<key>isa</key>
-			<string>XCBuildConfiguration</string>
-			<key>name</key>
-			<string>Debug</string>
-			<key>buildSettings</key>
-			<dict>
-				<key>SDKROOT</key>
-				<string>iphoneos</string>
-				<key>IPHONEOS_DEPLOYMENT_TARGET</key>
-				<string>16.0</string>
-				<key>SWIFT_VERSION</key>
-				<string>5.0</string>
-				<key>CLANG_ENABLE_MODULES</key>
-				<string>YES</string>
-				<key>SWIFT_ACTIVE_COMPILATION_CONDITIONS</key>
-				<string>DEBUG</string>
-				<key>SWIFT_OPTIMIZATION_LEVEL</key>
-				<string>-Onone</string>
-				<key>PRODUCT_NAME</key>
-				<string>Shiying</string>
-				<key>PRODUCT_BUNDLE_IDENTIFIER</key>
-				<string>app.shiying.video</string>
-				<key>CODE_SIGN_STYLE</key>
-				<string>Automatic</string>
-				<key>SUPPORTED_PLATFORMS</key>
-				<string>iphoneos iphonesimulator</string>
-				<key>TARGETED_DEVICE_FAMILY</key>
-				<string>1</string>
-				<key>MARKETING_VERSION</key>
-				<string>1.2.0</string>
-				<key>CURRENT_PROJECT_VERSION</key>
-				<string>3</string>
-				<key>ASSETCATALOG_COMPILER_APPICON_NAME</key>
-				<string>AppIcon</string>
-				<key>GENERATE_INFOPLIST_FILE</key>
-				<string>YES</string>
-				<key>INFOPLIST_KEY_CFBundleDisplayName</key>
-				<string>拾影</string>
-				<key>INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription</key>
-				<string>将你选择下载的视频保存到系统照片。</string>
-				<key>INFOPLIST_KEY_UILaunchScreen_Generation</key>
-				<string>YES</string>
-				<key>INFOPLIST_KEY_UIApplicationSceneManifest_Generation</key>
-				<string>YES</string>
-				<key>INFOPLIST_KEY_UISupportedInterfaceOrientations</key>
-				<string>UIInterfaceOrientationPortrait</string>
-			</dict>
-		</dict>
-		<key>000000000000000000000017</key>
-		<dict>
-			<key>isa</key>
-			<string>XCBuildConfiguration</string>
-			<key>name</key>
-			<string>Release</string>
-			<key>buildSettings</key>
-			<dict>
-				<key>SDKROOT</key>
-				<string>iphoneos</string>
-				<key>IPHONEOS_DEPLOYMENT_TARGET</key>
-				<string>16.0</string>
-				<key>SWIFT_VERSION</key>
-				<string>5.0</string>
-				<key>CLANG_ENABLE_MODULES</key>
-				<string>YES</string>
-				<key>PRODUCT_NAME</key>
-				<string>Shiying</string>
-				<key>PRODUCT_BUNDLE_IDENTIFIER</key>
-				<string>app.shiying.video</string>
-				<key>CODE_SIGN_STYLE</key>
-				<string>Automatic</string>
-				<key>SUPPORTED_PLATFORMS</key>
-				<string>iphoneos iphonesimulator</string>
-				<key>TARGETED_DEVICE_FAMILY</key>
-				<string>1</string>
-				<key>MARKETING_VERSION</key>
-				<string>1.2.0</string>
-				<key>CURRENT_PROJECT_VERSION</key>
-				<string>3</string>
-				<key>ASSETCATALOG_COMPILER_APPICON_NAME</key>
-				<string>AppIcon</string>
-				<key>GENERATE_INFOPLIST_FILE</key>
-				<string>YES</string>
-				<key>INFOPLIST_KEY_CFBundleDisplayName</key>
-				<string>拾影</string>
-				<key>INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription</key>
-				<string>将你选择下载的视频保存到系统照片。</string>
-				<key>INFOPLIST_KEY_UILaunchScreen_Generation</key>
-				<string>YES</string>
-				<key>INFOPLIST_KEY_UIApplicationSceneManifest_Generation</key>
-				<string>YES</string>
-				<key>INFOPLIST_KEY_UISupportedInterfaceOrientations</key>
-				<string>UIInterfaceOrientationPortrait</string>
-			</dict>
-		</dict>
-	</dict>
-	<key>rootObject</key>
-	<string>000000000000000000000001</string>
-</dict>
-</plist>
+// !$*UTF8*$!
+{
+	archiveVersion = "1";
+	classes = {
+	};
+	objectVersion = "56";
+	objects = {
+		000000000000000000000001 = {
+			isa = "PBXProject";
+			buildConfigurationList = "000000000000000000000012";
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = "zh-Hans";
+			knownRegions = ("zh-Hans", "Base", "en", );
+			mainGroup = "000000000000000000000002";
+			productRefGroup = "000000000000000000000003";
+			projectDirPath = "";
+			projectRoot = "";
+			targets = ("00000000000000000000000E", );
+		};
+		000000000000000000000002 = {
+			isa = "PBXGroup";
+			children = ("000000000000000000000004", "000000000000000000000003", );
+			sourceTree = "<group>";
+		};
+		000000000000000000000003 = {
+			isa = "PBXGroup";
+			name = "Products";
+			children = ("000000000000000000000005", );
+			sourceTree = "<group>";
+		};
+		000000000000000000000004 = {
+			isa = "PBXGroup";
+			children = ("000000000000000000000006", "000000000000000000000008", "00000000000000000000000A", "00000000000000000000000C", );
+			path = "App";
+			sourceTree = "<group>";
+		};
+		000000000000000000000005 = {
+			isa = "PBXFileReference";
+			explicitFileType = "wrapper.application";
+			path = "Shiying.app";
+			sourceTree = "BUILT_PRODUCTS_DIR";
+		};
+		000000000000000000000006 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "Shiying.swift";
+			sourceTree = "<group>";
+		};
+		000000000000000000000007 = {
+			isa = "PBXBuildFile";
+			fileRef = "000000000000000000000006";
+		};
+		000000000000000000000008 = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "Downloader.swift";
+			sourceTree = "<group>";
+		};
+		000000000000000000000009 = {
+			isa = "PBXBuildFile";
+			fileRef = "000000000000000000000008";
+		};
+		00000000000000000000000A = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "sourcecode.swift";
+			path = "VideoSource.swift";
+			sourceTree = "<group>";
+		};
+		00000000000000000000000B = {
+			isa = "PBXBuildFile";
+			fileRef = "00000000000000000000000A";
+		};
+		00000000000000000000000C = {
+			isa = "PBXFileReference";
+			lastKnownFileType = "folder.assetcatalog";
+			path = "Assets.xcassets";
+			sourceTree = "<group>";
+		};
+		00000000000000000000000D = {
+			isa = "PBXBuildFile";
+			fileRef = "00000000000000000000000C";
+		};
+		00000000000000000000000E = {
+			isa = "PBXNativeTarget";
+			name = "Shiying";
+			productName = "Shiying";
+			productReference = "000000000000000000000005";
+			productType = "com.apple.product-type.application";
+			buildConfigurationList = "000000000000000000000015";
+			buildPhases = ("00000000000000000000000F", "000000000000000000000011", "000000000000000000000010", );
+			buildRules = ();
+			dependencies = ();
+		};
+		00000000000000000000000F = {
+			isa = "PBXSourcesBuildPhase";
+			files = ("000000000000000000000007", "000000000000000000000009", "00000000000000000000000B", );
+			buildActionMask = "2147483647";
+			runOnlyForDeploymentPostprocessing = "0";
+		};
+		000000000000000000000010 = {
+			isa = "PBXResourcesBuildPhase";
+			files = ("00000000000000000000000D", );
+			buildActionMask = "2147483647";
+			runOnlyForDeploymentPostprocessing = "0";
+		};
+		000000000000000000000011 = {
+			isa = "PBXFrameworksBuildPhase";
+			files = ();
+			buildActionMask = "2147483647";
+			runOnlyForDeploymentPostprocessing = "0";
+		};
+		000000000000000000000012 = {
+			isa = "XCConfigurationList";
+			buildConfigurations = ("000000000000000000000013", "000000000000000000000014", );
+			defaultConfigurationIsVisible = "0";
+			defaultConfigurationName = "Release";
+		};
+		000000000000000000000013 = {
+			isa = "XCBuildConfiguration";
+			name = "Debug";
+			buildSettings = {
+				SDKROOT = "iphoneos";
+				IPHONEOS_DEPLOYMENT_TARGET = "16.0";
+				SWIFT_VERSION = "5.0";
+				CLANG_ENABLE_MODULES = "YES";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+		};
+		000000000000000000000014 = {
+			isa = "XCBuildConfiguration";
+			name = "Release";
+			buildSettings = {
+				SDKROOT = "iphoneos";
+				IPHONEOS_DEPLOYMENT_TARGET = "16.0";
+				SWIFT_VERSION = "5.0";
+				CLANG_ENABLE_MODULES = "YES";
+			};
+		};
+		000000000000000000000015 = {
+			isa = "XCConfigurationList";
+			buildConfigurations = ("000000000000000000000016", "000000000000000000000017", );
+			defaultConfigurationIsVisible = "0";
+			defaultConfigurationName = "Release";
+		};
+		000000000000000000000016 = {
+			isa = "XCBuildConfiguration";
+			name = "Debug";
+			buildSettings = {
+				SDKROOT = "iphoneos";
+				IPHONEOS_DEPLOYMENT_TARGET = "16.0";
+				SWIFT_VERSION = "5.0";
+				CLANG_ENABLE_MODULES = "YES";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				PRODUCT_NAME = "Shiying";
+				PRODUCT_BUNDLE_IDENTIFIER = "app.shiying.video";
+				CODE_SIGN_STYLE = "Automatic";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = "1";
+				MARKETING_VERSION = "1.2.0";
+				CURRENT_PROJECT_VERSION = "3";
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
+				GENERATE_INFOPLIST_FILE = "YES";
+				INFOPLIST_KEY_CFBundleDisplayName = "拾影";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "将你选择下载的视频保存到系统照片。";
+				INFOPLIST_KEY_UILaunchScreen_Generation = "YES";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = "YES";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait";
+			};
+		};
+		000000000000000000000017 = {
+			isa = "XCBuildConfiguration";
+			name = "Release";
+			buildSettings = {
+				SDKROOT = "iphoneos";
+				IPHONEOS_DEPLOYMENT_TARGET = "16.0";
+				SWIFT_VERSION = "5.0";
+				CLANG_ENABLE_MODULES = "YES";
+				PRODUCT_NAME = "Shiying";
+				PRODUCT_BUNDLE_IDENTIFIER = "app.shiying.video";
+				CODE_SIGN_STYLE = "Automatic";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				TARGETED_DEVICE_FAMILY = "1";
+				MARKETING_VERSION = "1.2.0";
+				CURRENT_PROJECT_VERSION = "3";
+				ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
+				GENERATE_INFOPLIST_FILE = "YES";
+				INFOPLIST_KEY_CFBundleDisplayName = "拾影";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "将你选择下载的视频保存到系统照片。";
+				INFOPLIST_KEY_UILaunchScreen_Generation = "YES";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = "YES";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait";
+			};
+		};
+	};
+	rootObject = "000000000000000000000001";
+}
