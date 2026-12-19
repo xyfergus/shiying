@@ -1,6 +1,6 @@
 # 拾影
 
-[下载 Android 安装包](https://github.com/xyfergus/shiying/releases/download/v1.2.0/Shiying-1.2.0.apk) · [查看最新版本](https://github.com/xyfergus/shiying/releases/latest)
+[下载最新版 APK 和 IPA](https://github.com/xyfergus/shiying/releases/latest) · [iPhone 安装说明](ios/README.md)
 
 复制 X 链接或抖音分享文案，打开拾影，点击 **下载复制链接的视频**。保存成功时会短暂弹出提示。
 
@@ -9,7 +9,7 @@
 
 ## 安卓使用
 
-1. 将 `Shiying-1.2.0.apk` 传到手机，点开安装。使用原签名旧版本的用户可以直接覆盖升级，保留原有视频和记录。
+1. 将发布页的 APK 文件 传到手机，点开安装。使用原签名旧版本的用户可以直接覆盖升级，保留原有视频和记录。
 2. 在 X 或抖音中打开公开作品，点分享，复制链接。抖音复制得到的整段文字可以直接使用，不用先删掉描述、数字或口令。
 3. 打开拾影，点击 **下载复制链接的视频**。下载完成后会短暂显示气泡提示。
 4. 保存完成后，在系统相册中打开 **拾影** 相册，或用文件管理器进入 **内部存储 / Movies / 拾影**。
@@ -28,7 +28,7 @@
 ## 使用限制与隐私
 
 - 仅支持无需登录即可访问且能取得 MP4 地址的公开作品。纯文字、图文、动图、引用帖中的视频和回复中的视频不会被下载。暂不支持私密作品、受限内容、外部播放器、直播和只有 HLS 播放列表的视频。抖音分享页明确标为禁止下载或不可播放的作品会被跳过。
-- 应用只在用户点粘贴时主动读取剪贴板。联网前在本机提取短码或作品编号，不上传文案中的其他内容。请求使用 HTTPS，网络服务会收到正常请求所包含的 IP 等信息。
+- 应用只在用户点击下载按钮时主动读取剪贴板。联网前在本机提取短码或作品编号，不上传文案中的其他内容。请求使用 HTTPS，网络服务会收到正常请求所包含的 IP 等信息。
 - 抖音短码由 `v.douyin.com` 解析，应用使用作品编号读取 `www.iesdouyin.com` 的公开分享页。视频由抖音播放服务和视频服务器提供。此流程不经过 X 的解析服务。分享页结构或服务器域名发生变化时，可能需要更新应用。
 - X 帖子数字编号交给第三方 [FxEmbed](https://github.com/FxEmbed/FxEmbed/blob/main/docs/specs/fxtwitter-openapi.json) 查询。请确保手机网络能访问 `api.fxtwitter.com` 和 `video.twimg.com`。
 - 如果检测失败，请检查作品是否仍然公开、网络是否可用。下载失败时请检查手机剩余空间，再次点击下载按钮。连接初期如遇短暂中断，应用会自动重试一次。
@@ -57,3 +57,12 @@
 | `SaveService.java` | 前台下载、进度和取消 |
 | `VideoLibrary.java` | 使用 [MediaStore](https://developer.android.com/training/data-storage/shared/media) 写入相册、核对视频轨和时长、跳过重复项 |
 | `app/src/test` | 无需联网的解析和下载单元测试 |
+
+## 发布新版本
+
+同步更新安卓和 iOS 的版本号，递增构建号，提交并推送到 main。发布机需要已登录的 GitHub CLI、Python 3、JDK、Android SDK Build Tools 36.0.0 和原安卓签名文件。
+
+- 运行 `python scripts/release.py` 构建并预览，结果在 `dist/v版本号/`。
+- 运行 `python scripts/release.py --publish` 构建并发布。安卓用本机密钥签名，iOS 由 GitHub Actions 构建。脚本将真机版打成未签名 IPA，和 APK、校验文件一起上传，核验后公开发布。
+
+若上传校验失败，请检查 GitHub 草稿，避免重复创建同名版本。
