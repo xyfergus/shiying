@@ -1,28 +1,21 @@
 <resources>
     <string name="app_name">拾影</string>
     <string name="help">使用说明</string>
-    <string name="help_body">复制 X 帖子链接或整段抖音分享文案，点「粘贴并保存」。从系统分享菜单选择拾影时，先确认链接，再点「检测并保存」。\n\n抖音支持公开视频短链接和作品网址。X 支持一条帖子中的多个视频，优先保存高码率 MP4。暂不支持图文、私密作品、直播和外部播放器。\n\n视频保存在 Movies/拾影。重复保存会跳过已有文件。\n\n拾影只在你点粘贴时读取剪贴板。抖音链接由抖音分享页解析，X 帖子编号交给第三方 FxEmbed 查询。其他文案不上传。\n\n请只保存你有权下载的视频。</string>
+    <string name="help_body">复制 X 链接或抖音分享文案，回到拾影点下载按钮。保存后在相册「拾影」中查看。</string>
     <string name="understood">知道了</string>
-    <string name="headline">保存 X 和抖音视频</string>
-    <string name="tagline">粘贴链接或分享文案，自动存入相册</string>
-    <string name="link_hint">粘贴 X 链接或抖音分享文案</string>
-    <string name="clear">清空链接</string>
-    <string name="paste_save">粘贴并保存</string>
-    <string name="save">检测并保存</string>
-    <string name="cancel">取消下载</string>
-    <string name="retry">重新检测</string>
+    <string name="paste_save">下载复制链接的视频</string>
+    <string name="save">下载</string>
     <string name="recent">最近保存</string>
     <string name="folder">Movies / 拾影</string>
     <string name="empty">保存的视频会显示在这里</string>
     <string name="recent_error">暂时无法读取最近保存的视频</string>
-    <string name="no_link">没有找到作品链接</string>
     <string name="invalid_link">请复制 X 帖子链接，或含有链接的抖音分享文案。</string>
     <string name="no_clip">剪贴板中没有文字，请先复制链接或抖音分享文案。</string>
     <string name="busy_share">请在当前下载结束后再分享链接。</string>
     <string name="unable_to_start">无法启动下载，请重新打开应用后再试。</string>
-    <string name="start_error">未能开始下载</string>
     <string name="player_error">无法播放，请在相册的「拾影」中打开。</string>
     <string name="share_video">分享视频</string>
     <string name="share_error">找不到可以分享视频的应用。</string>
     <string name="play">播放视频</string>
+    <string name="cancel_progress">%1$s · 取消</string>
 </resources>

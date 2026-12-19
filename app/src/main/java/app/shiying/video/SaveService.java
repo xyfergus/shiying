@@ -67,8 +67,8 @@ public final class SaveService extends Service {
         return latest != null && latest.busy();
     }
 
-    static void clearResult() {
-        if (!busy()) publish(null);
+    static void consumeResult() {
+        if (!busy()) latest = null;
     }
 
     private static void publish(State state) {
