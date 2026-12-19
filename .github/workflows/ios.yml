@@ -24,3 +24,6 @@ jobs:
       - name: Public X media smoke test
         continue-on-error: true
         run: ios/.build/checks https://x.com/ramblingsloa/status/1753312508062966130
+      - name: Public Douyin media smoke test
+        continue-on-error: true
+        run: ios/.build/checks https://www.douyin.com/video/7719925849093468517
