@@ -16,13 +16,18 @@ import Foundation
         precondition(choices[0].map(\.lastPathComponent) == ["h.mp4","s.mp4"])
         print("Offline parser checks passed")
         for text in CommandLine.arguments.dropFirst() {
-            let client = Downloader()
-            let (source, prefix, list) = try await client.resolve(text)
-            guard let url = list.first?.first else { throw Failure.noVideo }
-            let file = try await client.download(url, source: source)
-            defer { try? FileManager.default.removeItem(at: file) }
-            let size = try file.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
-            print("Verified video \(prefix), \(size) bytes")
+            do {
+                let client = Downloader()
+                let (source, prefix, list) = try await client.resolve(text)
+                guard let url = list.first?.first else { throw Failure.noVideo }
+                let file = try await client.download(url, source: source)
+                defer { try? FileManager.default.removeItem(at: file) }
+                let size = try file.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
+                print("Verified video \(prefix), \(size) bytes")
+            } catch {
+                print("Live check failed: \(error.localizedDescription)")
+                exit(1)
+            }
         }
     }
 }
