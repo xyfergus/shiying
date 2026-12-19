@@ -1,0 +1,26 @@
+name: iOS
+on:
+  push:
+    paths: ['ios/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test in iOS Simulator
+        run: bash ios/Tests/ci.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Shiying-iOS
+          path: |
+            ios/.build/*.zip
+            ios/.build/simulator.png
+          include-hidden-files: true
+          if-no-files-found: error
+      - name: Public X media smoke test
+        continue-on-error: true
+        run: ios/.build/checks https://x.com/ramblingsloa/status/1753312508062966130
