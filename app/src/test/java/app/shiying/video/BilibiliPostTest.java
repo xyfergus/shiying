@@ -48,7 +48,9 @@ public class BilibiliPostTest {
         PostLink av = PostLink.extract("bilibili.com/video/AV170001?p=2");
         assertEquals("https://api.bilibili.com/x/web-interface/view?aid=170001", BilibiliPost.viewUrl(av));
         BilibiliPost part = BilibiliPost.select(av, VIEW);
-        assertTrue(part.playUrl().contains("bvid=BV17x411w7KC&cid=32049596637&"));
+        assertTrue(part.playUrl(false).contains("bvid=BV17x411w7KC&cid=32049596637&qn=127&"));
+        assertTrue(part.playUrl(true).contains("fnval=4048&fourk=1"));
+        assertFalse(part.playUrl(true).contains("platform=html5"));
         assertEquals(PostLink.extract(URL + "?p=2").fileName(1), part.link().fileName(1));
         assertEquals("101", BilibiliPost.select(PostLink.extract(URL), VIEW).cid());
         for (String bad : new String[] {"bilibili.com/video/av42", URL + "?p=3", URL.replace("KC", "Kc")}) {
@@ -69,14 +71,76 @@ public class BilibiliPostTest {
         String backup = "https://b.bilivideo.cn/b.mp4";
         String file = "{\"url\":\"" + FILE + "\",\"backup_url\":[\"" + FILE + "\",\"" + backup + "\"]}";
         String play = "{\"code\":0,\"data\":{\"durl\":[" + file + "]}}";
-        assertEquals(List.of(FILE, backup), BilibiliPost.parse(play).get(0).urls);
+        assertEquals(List.of(FILE, backup), BilibiliPost.parse(play, null).get(0).variants().get(0).urls());
         String overseas = "https://upos-hz-mirrorakam.akamaized.net/upgcxcode/main.mp4?foo=1";
-        assertEquals(List.of(overseas, backup), BilibiliPost.parse(play.replace(FILE, overseas)).get(0).urls);
+        assertEquals(List.of(overseas, backup), BilibiliPost.parse(play.replace(FILE, overseas), null).get(0).variants().get(0).urls());
         for (String json : new String[] {play.replace("durl", "dash"), play.replace(file, file + "," + file),
                 play.replace(".mp4", ".m4s"), play.replace("\"durl\"", "\"is_preview\":true,\"durl\""),
                 play.replace("\"durl\"", "\"is_drm\":1,\"durl\"")}) {
-            assertThrows(Problem.class, () -> BilibiliPost.parse(json));
+            assertThrows(Problem.class, () -> BilibiliPost.parse(json, null));
         }
+    }
+
+    private static final String MP4 = """
+            {"code":0,"data":{"quality":64,"accept_quality":[127,120,80,64],
+            "durl":[{"url":"https://a.bilivideo.com/one.mp4"}]}}
+            """;
+    private static final String DASH = """
+            {"code":0,"data":{"quality":127,"dash":{"video":[
+              {"id":32,"mimeType":"video/mp4","codecs":"avc1.56","baseUrl":"https://a.bilivideo.com/low.m4s"},
+              {"id":120,"mimeType":"video/mp4","codecs":"hev1","baseUrl":"https://wrong.example/file.m4s"},
+              {"id":80,"mime_type":"video/mp4","codecs":"avc1","base_url":"https://a.bilivideo.com/high.m4s",
+               "backup_url":["https://b.bilivideo.cn/backup.m4s","https://a.bilivideo.com/high.m4s"]}],
+            "audio":[
+              {"mime_type":"audio/mp4","codecs":"mp4a.40.2","bandwidth":64000,"base_url":"https://a.bilivideo.com/a.m4s"},
+              {"mimeType":"audio/mp4","codecs":"mp4a.40.2","bandwidth":192000,"baseUrl":"https://a.bilivideo.com/b.m4s"}]}}}
+            """;
+
+    @Test public void ranksRealStreamsAndPairsBestAudioWithMirrors() throws Problem {
+        var choices = BilibiliPost.parse(MP4, DASH).get(0).variants();
+        assertEquals(3, choices.size());
+        assertEquals(80, choices.get(0).quality());
+        assertEquals(List.of("https://a.bilivideo.com/high.m4s", "https://b.bilivideo.cn/backup.m4s"),
+                choices.get(0).urls());
+        assertEquals(List.of("https://a.bilivideo.com/b.m4s", "https://a.bilivideo.com/a.m4s"), choices.get(0).audio());
+        assertFalse(choices.get(1).separate());
+        assertEquals(32, choices.get(2).quality());
+        assertEquals(80, BilibiliPost.parse(null, DASH).get(0).variants().get(0).quality());
+        assertEquals(64, BilibiliPost.parse(MP4, "bad").get(0).variants().get(0).quality());
+    }
+
+    @Test public void prefersProgressiveOnTieAndNeverSavesUnpairedVideo() throws Problem {
+        for (int id : new int[]{80, 120}) {
+            var choices = BilibiliPost.parse(MP4.replace(":64", ":" + id), DASH).get(0).variants();
+            assertFalse(choices.get(0).separate());
+        }
+        for (String bad : new String[]{DASH.replace("mp4a", "flac"), DASH.replace("video/mp4", "video/webm"),
+                DASH.replace(".m4s", ".mp4"), DASH.replace("https:", "http:")}) {
+            assertThrows(Problem.class, () -> BilibiliPost.parse(null, bad));
+            assertEquals(1, BilibiliPost.parse(MP4, bad).get(0).variants().size());
+        }
+        for (String flag : new String[]{"is_drm", "is_preview", "is_pay_preview"}) {
+            String denied = DASH.replace("\"dash\"", "\"" + flag + "\":true,\"dash\"");
+            assertThrows(Problem.class, () -> BilibiliPost.parse(MP4, denied));
+        }
+    }
+
+    @Test public void requiresCompleteRangeAndSeparatesSources() throws Problem {
+        assertEquals(100, DownloadClient.rangeTotal("bytes 0-99/100", -1, 0, -1));
+        long chunk = DownloadClient.TRACK_CHUNK;
+        String first = "bytes 0-" + (chunk - 1) + "/" + (chunk + 100);
+        String second = "bytes " + chunk + "-" + (chunk + 99) + "/" + (chunk + 100);
+        assertEquals(chunk + 100, DownloadClient.rangeTotal(first, chunk, 0, -1));
+        assertEquals(chunk + 100, DownloadClient.rangeTotal(second, 100, chunk, chunk + 100));
+        assertThrows(Problem.class, () -> DownloadClient.rangeTotal(second, 100, chunk, chunk + 110));
+        assertThrows(Problem.class, () -> DownloadClient.rangeTotal(first, chunk, chunk, chunk + 100));
+        for (String value : new String[]{"bytes 1-99/100", "bytes 0-49/100", "bytes 0-99/*", null}) {
+            assertThrows(Problem.class, () -> DownloadClient.rangeTotal(value, 100, 0, -1));
+        }
+        assertThrows(Problem.class, () -> DownloadClient.rangeTotal("bytes 0-99/100", 90, 0, -1));
+        assertFalse(BilibiliPost.isMediaUrl(FILE, true));
+        assertFalse(BilibiliPost.isVideoUrl("https://a.bilivideo.com/v.m4s"));
+        assertFalse(BilibiliPost.isMediaUrl("https://other.akamaized.net/v.m4s", true));
     }
 
     @Test public void rejectsOtherHostsBeforeConnecting() {

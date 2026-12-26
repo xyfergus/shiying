@@ -79,7 +79,7 @@ public class DouyinPostTest {
         String script = wrap(recommended + "," + item(STREAM)).replace("https://", "https:\\u002F\\u002F");
         List<VideoPost.Video> videos = DouyinPost.parse(ID, script);
         assertEquals(1, videos.size());
-        assertEquals(List.of(PLAY), videos.get(0).urls);
+        assertEquals(List.of(PLAY), videos.get(0).variants().get(0).urls());
         assertThrows(Problem.class, () -> DouyinPost.parse(ID, wrap(recommended)));
     }
 
@@ -87,7 +87,7 @@ public class DouyinPostTest {
         String body = wrap(item("\"video\":{\"download_addr\":{\"url_list\":[\"" + CDN
                 + "\"]},\"play_addr\":{\"url_list\":[\"http://example.com/video\",\"" + PLAY
                 + "\",\"" + CDN + "\"]}}"));
-        assertEquals(List.of(CDN, PLAY), DouyinPost.parse(ID, body).get(0).urls);
+        assertEquals(List.of(CDN, PLAY), DouyinPost.parse(ID, body).get(0).variants().get(0).urls());
         assertTrue(DouyinPost.isVideoUrl(PLAY));
         assertTrue(DouyinPost.isVideoUrl(CDN));
         for (String address : new String[] {

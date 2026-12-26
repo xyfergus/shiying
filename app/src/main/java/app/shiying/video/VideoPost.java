@@ -6,6 +6,7 @@ import org.json.JSONObject;
 
 import java.net.URI;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -15,14 +16,17 @@ import java.util.Set;
 
 /** FxEmbed v2. Only inspect the requested status, never its thread or quoted post. */
 final class VideoPost {
-    static final class Video {
-        final List<String> urls;
+    /** Each variant has mirrors of the same video, optionally paired with a separate audio track. */
+    record Variant(int quality, List<String> urls, List<String> audio) {
+        boolean separate() { return !audio.isEmpty(); }
+    }
 
-        Video(List<String> urls) {
-            this.urls = urls;
+    record Video(List<Variant> variants) {
+        static Video direct(List<String> urls) {
+            return new Video(Collections.singletonList(new Variant(0, urls, Collections.emptyList())));
         }
 
-        Video(JSONObject video) {
+        static Video fromX(JSONObject video) {
             JSONArray formats = video.optJSONArray("formats");
             List<JSONObject> candidates = new ArrayList<>();
             if (formats != null) {
@@ -43,7 +47,7 @@ final class VideoPost {
             }
             for (JSONObject candidate : candidates) sorted.add(candidate.optString("url"));
             if (isVideoUrl(primary)) sorted.add(primary);
-            urls = new ArrayList<>(sorted);
+            return direct(new ArrayList<>(sorted));
         }
 
         private static long bitrate(JSONObject format) {
@@ -92,7 +96,7 @@ final class VideoPost {
                     if (!"video".equals(entry.getString("type"))) continue;
                     String key = entry.optString("id", "");
                     if (!key.isEmpty() && !"null".equals(key) && !seen.add(key)) continue;
-                    videos.add(new Video(entry));
+                    videos.add(Video.fromX(entry));
                 }
             }
             if (videos.isEmpty() && (!media.isNull("external") || !media.isNull("broadcast"))) {

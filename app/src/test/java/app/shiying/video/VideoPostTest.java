@@ -37,7 +37,7 @@ public class VideoPostTest {
                    {"container":"mp4","bitrate":3200,"url":"https://video.twimg.com/top.mp4?tag=12"},
                    {"container":"mp4","bitrate":1500,"url":"https://video.twimg.com/mid.mp4"}
                 ]}]}""").get(0);
-        assertEquals(List.of(CDN + "top.mp4?tag=12", CDN + "mid.mp4", CDN + "tiny.mp4"), v.urls);
+        assertEquals(List.of(CDN + "top.mp4?tag=12", CDN + "mid.mp4", CDN + "tiny.mp4"), v.variants().get(0).urls());
     }
 
     @Test public void allArrayAlsoWorksAndDoesNotDuplicate() throws Problem {
@@ -45,15 +45,15 @@ public class VideoPostTest {
                 + "{\"type\":\"video\",\"url\":\"" + CDN + "two.mp4\"}]}";
         List<VideoPost.Video> videos = media(mixed);
         assertEquals(2, videos.size());
-        assertEquals(CDN + "one.mp4", videos.get(0).urls.get(0));
-        assertEquals(CDN + "two.mp4", videos.get(1).urls.get(0));
+        assertEquals(CDN + "one.mp4", videos.get(0).variants().get(0).urls().get(0));
+        assertEquals(CDN + "two.mp4", videos.get(1).variants().get(0).urls().get(0));
         assertEquals(1, media("{\"all\":[" + ONE + "],\"videos\":[" + ONE + "]}").size());
     }
 
     @Test public void distinguishesMissingMp4FromNoVideo() throws Problem {
         List<VideoPost.Video> item = media("{\"videos\":[{\"type\":\"video\",\"url\":\"" + CDN + "p.m3u8\"}]}");
         assertEquals(1, item.size());
-        assertTrue(item.get(0).urls.isEmpty());
+        assertTrue(item.get(0).variants().get(0).urls().isEmpty());
         assertThrows(Problem.class, () -> media("{\"broadcast\":{}}"));
         assertThrows(Problem.class, () -> media("{\"external\":{\"type\":\"video\"}}"));
     }

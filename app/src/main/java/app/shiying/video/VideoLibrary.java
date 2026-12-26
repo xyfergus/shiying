@@ -15,6 +15,8 @@ import android.system.ErrnoException;
 import android.system.OsConstants;
 import android.util.Size;
 
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.ArrayList;
@@ -29,10 +31,12 @@ final class VideoLibrary {
 
     private final ContentResolver resolver;
     private final String packageName;
+    private final File cache;
 
     VideoLibrary(Context context) {
         resolver = context.getContentResolver();
         packageName = context.getPackageName();
+        cache = context.getCacheDir();
     }
 
     static final class Entry {
@@ -80,12 +84,17 @@ final class VideoLibrary {
         }
     }
 
-    /** Returns false if this exact item was already saved by this application. */
-    boolean save(PostLink post, int number, VideoPost.Video video, DownloadClient client,
-                 DownloadClient.Progress progress) throws IOException {
+    interface Progress {
+        void update(String stage, long bytes, long total);
+    }
+
+    record SaveResult(boolean downloaded, String dimensions) {}
+
+    SaveResult save(PostLink post, int number, VideoPost.Video video, DownloadClient client,
+                    Progress progress) throws IOException {
         String name = post.fileName(number);
-        if (exists(name)) return false;
-        if (video.urls.isEmpty()) throw new Problem("找到了视频，但没有可以保存的 MP4 版本。");
+        if (exists(name)) return new SaveResult(false, "");
+        if (video.variants().isEmpty()) throw new Problem("找到了视频，但没有可以保存的 MP4 版本。");
 
         ContentValues values = new ContentValues();
         values.put(Media.DISPLAY_NAME, name);
@@ -97,22 +106,7 @@ final class VideoLibrary {
 
         boolean published = false;
         try {
-            for (int i = 0; i < video.urls.size(); i++) {
-                client.checkCancelled();
-                try {
-                    // Truncate the pending file before falling back to another bitrate.
-                    try (OutputStream output = resolver.openOutputStream(pending, "wt")) {
-                        if (output == null) throw new Problem("暂时无法写入相册。");
-                        client.download(post, video.urls.get(i), output, progress);
-                    }
-                    client.checkCancelled();
-                    verify(pending);
-                    break;
-                } catch (IOException e) {
-                    if (outOfSpace(e)) throw new Problem("手机空间不足，请清理后重试。");
-                    if (client.isCancelled() || i == video.urls.size() - 1) throw e;
-                }
-            }
+            String dimensions = writeBest(pending, post, video, client, progress);
             client.checkCancelled();
             values.clear();
             values.put(Media.IS_PENDING, 0);
@@ -120,7 +114,7 @@ final class VideoLibrary {
                 throw new Problem("无法将文件保存到相册。");
             }
             published = true;
-            return true;
+            return new SaveResult(true, dimensions);
         } finally {
             if (!published) {
                 try {
@@ -132,16 +126,104 @@ final class VideoLibrary {
         }
     }
 
-    private void verify(Uri uri) throws IOException {
+    private String writeBest(Uri pending, PostLink post, VideoPost.Video video, DownloadClient client,
+                             Progress progress) throws IOException {
+        File sound = null;
+        boolean audioFailed = false;
+        IOException failure = new Problem("找到了视频，但没有可以保存的 MP4 版本。");
+        try {
+            for (VideoPost.Variant variant : video.variants()) {
+                client.checkCancelled();
+                if (variant.separate()) {
+                    if (audioFailed) continue;
+                    if (sound == null) {
+                        try {
+                            sound = fetchTrack(variant.audio(), client, progress, "正在下载音频");
+                        } catch (IOException e) {
+                            checkFailure(client, e);
+                            audioFailed = true;
+                            failure = e;
+                            continue;
+                        }
+                    }
+                    File picture = null;
+                    try {
+                        picture = fetchTrack(variant.urls(), client, progress, "正在下载画面");
+                        progress.update("正在合并音画", 0, -1);
+                        try (var fd = resolver.openFileDescriptor(pending, "rwt")) {
+                            if (fd == null) throw new Problem("暂时无法写入相册。");
+                            TrackMuxer.merge(picture, sound, fd.getFileDescriptor(), client);
+                        }
+                        return verify(pending, true);
+                    } catch (IOException e) {
+                        checkFailure(client, e);
+                        failure = e instanceof Problem ? e : new Problem("音画下载或合并失败，请重试。");
+                    } finally {
+                        if (picture != null) picture.delete();
+                    }
+                } else {
+                    for (String url : variant.urls()) {
+                        client.checkCancelled();
+                        try {
+                            try (OutputStream output = resolver.openOutputStream(pending, "wt")) {
+                                if (output == null) throw new Problem("暂时无法写入相册。");
+                                client.download(post, url, output, (bytes, total) -> progress.update("", bytes, total));
+                            }
+                            client.checkCancelled();
+                            return verify(pending, false);
+                        } catch (IOException e) {
+                            checkFailure(client, e);
+                            failure = e;
+                        }
+                    }
+                }
+            }
+            throw failure;
+        } finally {
+            if (sound != null) sound.delete();
+        }
+    }
+
+    private File fetchTrack(List<String> urls, DownloadClient client, Progress progress, String stage)
+            throws IOException {
+        progress.update(stage, 0, -1);
+        IOException failure = new Problem("缺少音视频轨道地址。");
+        for (String url : urls) {
+            client.checkCancelled();
+            File file = File.createTempFile("shiying-", ".m4s", cache);
+            try (OutputStream output = new FileOutputStream(file)) {
+                client.downloadTrack(url, output, (bytes, total) -> progress.update(stage, bytes, total));
+                return file;
+            } catch (IOException e) {
+                file.delete();
+                checkFailure(client, e);
+                failure = e;
+            }
+        }
+        throw failure;
+    }
+
+    private static void checkFailure(DownloadClient client, IOException e) throws IOException {
+        client.checkCancelled();
+        if (outOfSpace(e)) throw new Problem("手机空间不足，请清理后重试。");
+    }
+
+    private String verify(Uri uri, boolean requireAudio) throws IOException {
         MediaMetadataRetriever reader = new MediaMetadataRetriever();
         try (var fd = resolver.openFileDescriptor(uri, "r")) {
             if (fd == null) throw new Problem("无法读取下载的文件。");
             reader.setDataSource(fd.getFileDescriptor());
             String hasVideo = reader.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_VIDEO);
+            if (requireAudio && !"yes".equals(reader.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_AUDIO))) {
+                throw new Problem("合并后没有可播放的音轨。");
+            }
             String duration = reader.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION);
             if (!"yes".equals(hasVideo) || duration == null || Long.parseLong(duration) <= 0) {
                 throw new Problem("文件中没有可播放的视频。");
             }
+            String width = reader.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH);
+            String height = reader.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT);
+            return width == null || height == null ? "" : width + "×" + height;
         } catch (RuntimeException e) {
             throw new Problem("无法验证视频完整性，请重试。");
         } finally {

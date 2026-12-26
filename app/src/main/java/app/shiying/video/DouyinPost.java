@@ -91,7 +91,7 @@ final class DouyinPost {
         addAddresses(urls, video.optJSONObject("download_addr"));
         addAddresses(urls, video.optJSONObject("play_addr"));
         if (urls.isEmpty()) throw new Problem("这条抖音作品没有可用的 MP4 地址。");
-        return Collections.singletonList(new VideoPost.Video(new ArrayList<>(urls)));
+        return Collections.singletonList(VideoPost.Video.direct(new ArrayList<>(urls)));
     }
 
     private static void addAddresses(Set<String> urls, JSONObject address) {

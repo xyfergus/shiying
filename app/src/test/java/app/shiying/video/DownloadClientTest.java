@@ -59,6 +59,17 @@ public class DownloadClientTest {
         assertEquals(sample.length, client.copyMp4(new ByteArrayInputStream(sample), -1, out, idle));
     }
 
+    @Test public void joinsConsecutiveRangesWithoutRequiringAnotherHeader() throws IOException {
+        int split = sample.length - 3;
+        assertEquals(split, client.copyPart(new ByteArrayInputStream(sample, 0, split), out, idle,
+                0, split, sample.length));
+        assertEquals(sample.length, client.copyPart(new ByteArrayInputStream(sample, split, 3), out, idle,
+                split, sample.length, sample.length));
+        assertArrayEquals(sample, out.toByteArray());
+        assertThrows(Problem.class, () -> client.copyPart(new ByteArrayInputStream(sample, split, 2), out,
+                idle, split, sample.length, sample.length));
+    }
+
     @Test public void rejectsHtmlAndTruncatedDownloads() {
         byte[] html = "<html>login</html>".getBytes(StandardCharsets.UTF_8);
         assertThrows(Problem.class, () -> client.copyMp4(new ByteArrayInputStream(html), -1, out, idle));

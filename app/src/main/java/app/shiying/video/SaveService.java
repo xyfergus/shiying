@@ -150,6 +150,7 @@ public final class SaveService extends Service {
             }
             VideoLibrary library = new VideoLibrary(this);
             String failure = null;
+            String dimensions = "";
             for (int i = 0; i < videos.size(); i++) {
                 client.checkCancelled();
                 String label = videos.size() == 1 ? "正在保存视频" :
@@ -157,17 +158,19 @@ public final class SaveService extends Service {
                 update(client, new State(Phase.BUSY, label, "准备下载…", -1));
                 long[] last = {0L};
                 try {
-                    boolean downloaded = library.save(post, i + 1, videos.get(i), client, (bytes, total) -> {
+                    VideoLibrary.SaveResult result = library.save(post, i + 1, videos.get(i), client, (stage, bytes, total) -> {
                         long now = SystemClock.elapsedRealtime();
-                        if (now - last[0] < 350 && bytes != total) return;
+                        if (bytes != 0 && now - last[0] < 350 && bytes != total) return;
                         last[0] = now;
                         int percent = total > 0 ? (int) Math.min(99, bytes * 100.0 / total) : -1;
                         String count = Formatter.formatShortFileSize(this, bytes);
                         if (total > 0) count += " / " + Formatter.formatShortFileSize(this, total);
-                        update(client, new State(Phase.BUSY, label, count, percent));
+                        update(client, new State(Phase.BUSY, stage.isEmpty() ? label : stage, count, percent));
                     });
-                    if (downloaded) saved++;
-                    else existing++;
+                    if (result.downloaded()) {
+                        saved++;
+                        dimensions = result.dimensions();
+                    } else existing++;
                 } catch (IOException e) {
                     client.checkCancelled();
                     failure = message(e, link);
@@ -180,6 +183,7 @@ public final class SaveService extends Service {
             }
             String title = saved == 0 ? "视频已在相册中" :
                     saved == 1 ? "视频已保存到相册" : "已保存 " + saved + " 个视频";
+            if (post.kind == PostLink.Kind.BILIBILI && !dimensions.isEmpty()) title += " · " + dimensions;
             String detail = existing > 0 ? "已跳过 " + existing + " 个重复视频" : "打开「拾影」相册即可查看";
             return new State(Phase.SAVED, title, detail, 100);
         } catch (IOException | RuntimeException e) {
