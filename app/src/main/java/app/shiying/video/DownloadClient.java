@@ -47,7 +47,7 @@ final class DownloadClient {
         }
     }
 
-    enum Request { X_INFO, SHARE, X_FILE, DOUYIN_FILE }
+    enum Request { X_INFO, SHARE, BILI_INFO, X_FILE, DOUYIN_FILE, BILI_FILE }
 
     private HttpsURLConnection connect(String address, Request request) throws IOException {
         for (int attempt = 0; ; attempt++) {
@@ -57,11 +57,14 @@ final class DownloadClient {
             connection.setReadTimeout(30_000);
             connection.setInstanceFollowRedirects(false);
             connection.setUseCaches(false);
-            connection.setRequestProperty("User-Agent", "Shiying/1.1 (Android; Mobile)");
+            connection.setRequestProperty("User-Agent", "Shiying/1.3 (Android; Mobile)");
+            if (request == Request.BILI_INFO || request == Request.BILI_FILE) {
+                connection.setRequestProperty("Referer", "https://www.bilibili.com/");
+            }
             switch (request) {
                 case SHARE -> connection.setRequestProperty("Accept", "text/html");
-                case X_INFO -> connection.setRequestProperty("Accept", "application/json");
-                case X_FILE, DOUYIN_FILE -> {
+                case X_INFO, BILI_INFO -> connection.setRequestProperty("Accept", "application/json");
+                case X_FILE, DOUYIN_FILE, BILI_FILE -> {
                     connection.setRequestProperty("Accept-Encoding", "identity");
                     if (request == Request.DOUYIN_FILE) connection.setRequestProperty("Referer", SHARE_ORIGIN);
                 }
@@ -93,34 +96,53 @@ final class DownloadClient {
         return code == 301 || code == 302 || code == 303 || code == 307 || code == 308;
     }
 
-    PostLink expand(PostLink link) throws IOException {
-        if (link.kind != PostLink.Kind.DOUYIN_SHORT) return link;
-        HttpsURLConnection connection = connect(link.url(), Request.SHARE);
+    private PostLink expand(PostLink link) throws IOException {
+        boolean bili = link.kind == PostLink.Kind.BILIBILI_SHORT;
+        if (!bili && link.kind != PostLink.Kind.DOUYIN_SHORT) return link;
+        String address = bili ? "https://b23.tv/" + link.value : link.url();
+        HttpsURLConnection connection = connect(address, Request.SHARE);
         try {
             checkCancelled();
             if (!redirect(connection.getResponseCode())) {
+                if (bili) throw new Problem("B 站短链接已失效，请重新分享或复制视频长链接。");
                 throw new Problem("抖音短链接已失效或无法打开，请重新复制作品链接。");
             }
-            return PostLink.fromRedirect(connection.getHeaderField("Location"));
+            String location = connection.getHeaderField("Location");
+            return bili ? link.expandBilibili(location) : PostLink.fromRedirect(location);
         } finally {
             active = null;
             connection.disconnect();
         }
     }
 
-    List<VideoPost.Video> resolve(PostLink post) throws IOException {
-        if (post == null || post.kind == PostLink.Kind.DOUYIN_SHORT) {
-            throw new Problem("请粘贴完整的作品链接。");
+    record Resolved(PostLink post, List<VideoPost.Video> videos) {}
+
+    Resolved resolve(PostLink link) throws IOException {
+        if (link == null) throw new Problem("请粘贴完整的作品链接。");
+        PostLink post = expand(link);
+        if (post.kind == PostLink.Kind.NOTE) return new Resolved(post, Collections.emptyList());
+        if (post.kind == PostLink.Kind.BILIBILI) {
+            String view = metadata(BilibiliPost.viewUrl(post), Request.BILI_INFO);
+            BilibiliPost part = BilibiliPost.select(post, view);
+            String play = metadata(part.playUrl(), Request.BILI_INFO);
+            return new Resolved(part.link(), BilibiliPost.parse(play));
         }
-        if (post.kind == PostLink.Kind.NOTE) return Collections.emptyList();
         boolean x = post.kind == PostLink.Kind.X;
         String address = x ? "https://api.fxtwitter.com/2/status/" + post.value
                 : SHARE_ORIGIN + "share/video/" + post.value + "/";
-        HttpsURLConnection connection = connect(address, x ? Request.X_INFO : Request.SHARE);
+        String text = metadata(address, x ? Request.X_INFO : Request.SHARE);
+        return new Resolved(post, x ? VideoPost.parse(post.value, text) : DouyinPost.parse(post.value, text));
+    }
+
+    private String metadata(String address, Request request) throws IOException {
+        HttpsURLConnection connection = connect(address, request);
         try {
             checkCancelled();
             int code = connection.getResponseCode();
-            if (code != 200) throw x ? Problem.postError(code) : DouyinPost.unavailable();
+            if (code != 200) {
+                if (request == Request.BILI_INFO) throw BilibiliPost.unavailable();
+                throw request == Request.X_INFO ? Problem.postError(code) : DouyinPost.unavailable();
+            }
             try (InputStream input = connection.getInputStream()) {
                 ByteArrayOutputStream data = new ByteArrayOutputStream();
                 byte[] buf = new byte[8192];
@@ -130,8 +152,7 @@ final class DownloadClient {
                     if (data.size() + n > MAX_METADATA) throw new Problem("作品信息过大，无法读取。");
                     data.write(buf, 0, n);
                 }
-                String text = data.toString(StandardCharsets.UTF_8.name());
-                return x ? VideoPost.parse(post.value, text) : DouyinPost.parse(post.value, text);
+                return data.toString(StandardCharsets.UTF_8.name());
             }
         } finally {
             active = null;
@@ -140,17 +161,24 @@ final class DownloadClient {
     }
 
     long download(PostLink post, String address, OutputStream output, Progress progress) throws IOException {
-        boolean douyin = post.kind == PostLink.Kind.DOUYIN;
-        if (!douyin && post.kind != PostLink.Kind.X) throw new Problem("无法识别视频来源。");
+        Request request = switch (post.kind) {
+            case DOUYIN -> Request.DOUYIN_FILE;
+            case BILIBILI -> Request.BILI_FILE;
+            case X -> Request.X_FILE;
+            default -> throw new Problem("无法识别视频来源。");
+        };
         for (int hop = 0; hop <= MAX_REDIRECTS; hop++) {
-            if (!(douyin ? DouyinPost.isVideoUrl(address) : VideoPost.isVideoUrl(address))) {
-                throw new Problem("没有可用的 MP4 地址。");
-            }
-            HttpsURLConnection connection = connect(address, douyin ? Request.DOUYIN_FILE : Request.X_FILE);
+            boolean accepted = switch (request) {
+                case DOUYIN_FILE -> DouyinPost.isVideoUrl(address);
+                case BILI_FILE -> BilibiliPost.isVideoUrl(address);
+                default -> VideoPost.isVideoUrl(address);
+            };
+            if (!accepted) throw new Problem("没有可用的 MP4 地址。");
+            HttpsURLConnection connection = connect(address, request);
             try {
                 checkCancelled();
                 int code = connection.getResponseCode();
-                if (douyin && redirect(code)) {
+                if (request != Request.X_FILE && redirect(code)) {
                     address = connection.getHeaderField("Location");
                     continue;
                 }

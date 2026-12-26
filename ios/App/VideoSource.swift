@@ -1,7 +1,9 @@
 import Foundation
 
 enum Failure: String, LocalizedError {
-    case invalid = "请先复制 X 链接或抖音分享文案"
+    case invalid = "请先复制 X、抖音或 B 站视频链接"
+    case noMP4 = "该 B 站视频暂无可保存的完整 MP4"
+    case noPage = "找不到指定的分 P，请重新复制 B 站视频链接"
     case unavailable = "作品暂时不可用，请检查链接或稍后再试"
     case blocked = "这条作品不允许下载"
     case noVideo = "这条作品没有可保存的视频"
@@ -15,9 +17,17 @@ enum Failure: String, LocalizedError {
 
 enum Source: Equatable {
     case x(String), short(String), douyin(String), note
+    case biliShort(String, Int?), bilibili(String, Int)
 
     static func parse(_ text: String) -> Source? {
-        let pattern = #"(?i)(?:^|[\s\p{Z}（(【\[<「“"'：，。】])(?:https?://)?(?:(?:(?:www|mobile|m)\.)?(?:x|twitter)\.com/(?:(?:[a-z0-9_]{1,15}|i/web)/)?status(?:es)?/([1-9][0-9]{0,19})|v\.douyin\.com/([a-z0-9_-]{4,64})|(?:www\.|m\.)?(?:ies)?douyin\.com/(?:share/)?(video|note|slides)/([1-9][0-9]{0,19})|(?:www\.)?douyin\.com/[a-z0-9_/-]*\?(?:[^\s&#?]+&){0,32}modal_id=([1-9][0-9]{0,19}))(?=$|[/?&#\s\p{Z}。、，！；：）】」”'"<>),;!\]]|\.(?:\s|$))"#
+        let pattern = #"(?i)(?:^|[\s\p{Z}（(【\[<「“"'：，。】])(?:https?://)?(?:"#
+            + #"(?:(?:www|mobile|m)\.)?(?:x|twitter)\.com/(?:(?:[a-z0-9_]{1,15}|i/web)/)?status(?:es)?/([1-9][0-9]{0,19})"#
+            + #"|v\.douyin\.com/([a-z0-9_-]{4,64})"#
+            + #"|(?:www\.|m\.)?(?:ies)?douyin\.com/(?:share/)?(video|note|slides)/([1-9][0-9]{0,19})"#
+            + #"|(?:www\.)?douyin\.com/[a-z0-9_/-]*\?(?:[^\s&#?]+&){0,32}modal_id=([1-9][0-9]{0,19})"#
+            + #"|(?:(?:(?:www|m)\.)?bilibili\.com/video/(BV[a-z0-9]{10}|av[1-9][0-9]{0,18})|b23\.tv/([a-z0-9]{3,64}))"#
+            + #"/?(?:\?([^\s#。、，！；：）】」”'"<>),;!\]]*))?"#
+            + #")(?=$|[/?&#\s\p{Z}。、，！；：）】」”'"<>),;!\]]|\.(?:\s|$))"#
         let input = String(text.prefix(8192)) as NSString
         guard let regex = try? NSRegularExpression(pattern: pattern),
               let match = regex.firstMatch(in: input as String, range: NSRange(location: 0, length: input.length)) else { return nil }
@@ -28,8 +38,29 @@ enum Source: Equatable {
         if let id = field(1) { return .x(id) }
         if let code = field(2) { return .short(code) }
         if let modal = field(5) { return .douyin(modal) }
+        if field(6) != nil || field(7) != nil {
+            var page: Int?
+            for item in (field(8) ?? "").split(separator: "&") where item.hasPrefix("p=") {
+                let digits = String(item.dropFirst(2))
+                guard page == nil, digits.range(of: #"^[1-9][0-9]{0,5}$"#, options: .regularExpression) != nil,
+                      let number = Int(digits) else { return nil }
+                page = number
+            }
+            if let code = field(7) { return .biliShort(code, page) }
+            guard let id = field(6) else { return nil }
+            let prefix = id.lowercased().hasPrefix("av") ? "av" : "BV"
+            return .bilibili(prefix + String(id.dropFirst(2)), page ?? 1)
+        }
         if field(3)?.lowercased() == "video", let id = field(4) { return .douyin(id) }
         return .note
+    }
+
+    static func biliRedirect(_ url: URL, page: Int?) throws -> Source {
+        guard trustedHTTPS(url), let host = url.host?.lowercased(),
+              ["www.bilibili.com", "bilibili.com", "m.bilibili.com"].contains(host),
+              url.path.range(of: #"(?i)^/video/(BV[a-z0-9]{10}|av[1-9][0-9]{0,18})/?$"#, options: .regularExpression) != nil,
+              case let .bilibili(id, targetPage)? = parse(url.absoluteString) else { throw Failure.unavailable }
+        return .bilibili(id, page ?? targetPage)
     }
 
     static func redirect(_ url: URL) throws -> Source {
@@ -49,6 +80,9 @@ enum Source: Equatable {
         guard Self.trustedHTTPS(url), let host = url.host?.lowercased(), url.path.count > 1 else { return false }
         switch self {
         case .x: return host == "video.twimg.com" && url.pathExtension.lowercased() == "mp4"
+        case .bilibili:
+            return (host.hasSuffix(".bilivideo.com") || host.hasSuffix(".bilivideo.cn")) &&
+                url.pathExtension.lowercased() == "mp4"
         case .douyin:
             if host.hasSuffix(".douyinvod.com") { return url.pathExtension.lowercased() != "m3u8" }
             return ["aweme.snssdk.com", "www.iesdouyin.com", "www.douyin.com"].contains(host) &&
@@ -59,8 +93,39 @@ enum Source: Equatable {
 
     typealias Object = [String: Any]
 
+    private func biliData(_ data: Data) throws -> Object {
+        guard let root = try? JSONSerialization.jsonObject(with: data) as? Object,
+              root["code"] as? Int == 0, let info = root["data"] as? Object else { throw Failure.unavailable }
+        return info
+    }
+
+    func biliPart(in data: Data) throws -> (bvid: String, cid: Int) {
+        let info = try biliData(data)
+        guard case let .bilibili(id, page) = self,
+              let bvid = info["bvid"] as? String,
+              bvid.range(of: #"^BV[a-zA-Z0-9]{10}$"#, options: .regularExpression) != nil,
+              id == bvid || id == "av" + String(info["aid"] as? Int ?? 0) else { throw Failure.unavailable }
+        guard (info["state"] as? Int ?? 0) == 0, (info["redirect_url"] as? String ?? "").isEmpty,
+              let rights = info["rights"] as? Object,
+              rights["download"] as? Int == 1,
+              !["pay", "ugc_pay", "ugc_pay_preview", "arc_pay", "is_stein_gate"].contains(where: { enabled(rights[$0]) })
+        else { throw Failure.blocked }
+        guard let pages = info["pages"] as? [Object],
+              let part = pages.first(where: { $0["page"] as? Int == page }),
+              let cid = part["cid"] as? Int, cid > 0 else { throw Failure.noPage }
+        return (bvid, cid)
+    }
+
     func videos(in data: Data) throws -> [[URL]] {
         switch self {
+        case .bilibili:
+            let info = try biliData(data)
+            if enabled(info["is_preview"]) || enabled(info["is_pay_preview"]) || enabled(info["is_drm"]) { throw Failure.blocked }
+            guard let parts = info["durl"] as? [Object], parts.count == 1 else { throw Failure.noMP4 }
+            let part = parts[0]
+            let links = candidates([part["url"] as? String ?? ""] + (part["backup_url"] as? [String] ?? []))
+            guard !links.isEmpty else { throw Failure.noMP4 }
+            return [links]
         case .x(let id):
             guard let envelope = try? JSONSerialization.jsonObject(with: data) as? Object,
                   envelope["code"] as? Int == 200, let post = envelope["status"] as? Object,

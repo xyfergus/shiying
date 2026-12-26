@@ -111,7 +111,7 @@ public class DouyinPostTest {
     @Test public void notesAndPhotosAreNotVideos() throws Exception {
         PostLink note = PostLink.fromRedirect("https://www.iesdouyin.com/share/slides/" + ID + "/");
         assertEquals(PostLink.Kind.NOTE, note.kind);
-        assertTrue(new DownloadClient().resolve(note).isEmpty());
+        assertTrue(new DownloadClient().resolve(note).videos().isEmpty());
         assertEquals(PostLink.Kind.NOTE, PostLink.extract("https://www.douyin.com/note/" + ID).kind);
         assertTrue(DouyinPost.parse(ID, wrap(item("\"images\":[{}]," + STREAM))).isEmpty());
     }

@@ -15,22 +15,40 @@ final class Downloader: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
         completionHandler(nil)
     }
 
-    private func request(_ url: URL) -> URLRequest {
+    private func request(_ url: URL, source: Source) -> URLRequest {
         var req = URLRequest(url: url)
-        req.setValue("Shiying/1.2 (iOS; Mobile)", forHTTPHeaderField: "User-Agent")
+        req.setValue("Shiying/1.3 (iOS; Mobile)", forHTTPHeaderField: "User-Agent")
+        if case .bilibili = source { req.setValue("https://www.bilibili.com/", forHTTPHeaderField: "Referer") }
         return req
+    }
+
+    private func expand(_ address: String, source: Source) async throws -> URL {
+        guard let url = URL(string: address) else { throw Failure.invalid }
+        let (_, response) = try await session.bytes(for: request(url, source: source))
+        guard let http = response as? HTTPURLResponse, [301, 302, 303, 307, 308].contains(http.statusCode),
+              let raw = http.value(forHTTPHeaderField: "Location"), let redirect = URL(string: raw) else { throw Failure.unavailable }
+        return redirect
     }
 
     func resolve(_ text: String) async throws -> (Source, String, [[URL]]) {
         guard var source = Source.parse(text) else { throw Failure.invalid }
-        if case .short(let code) = source {
-            let (_, response) = try await session.bytes(for: request(URL(string: "https://v.douyin.com/\(code)/")!))
-            guard let http = response as? HTTPURLResponse, (300...399).contains(http.statusCode),
-                  let raw = http.value(forHTTPHeaderField: "Location"), let redirect = URL(string: raw) else { throw Failure.unavailable }
+        switch source {
+        case .short(let code):
+            let redirect = try await expand("https://v.douyin.com/\(code)/", source: source)
             source = try Source.redirect(redirect)
+        case .biliShort(let code, let page):
+            let redirect = try await expand("https://b23.tv/\(code)", source: source)
+            source = try Source.biliRedirect(redirect, page: page)
+        default: break
         }
         let address: String, prefix: String
         switch source {
+        case .bilibili(let id, let page):
+            let query = id.hasPrefix("av") ? "aid=" + String(id.dropFirst(2)) : "bvid=" + id
+            let view = try await metadata("https://api.bilibili.com/x/web-interface/view?" + query, source: source)
+            let part = try source.biliPart(in: view)
+            address = "https://api.bilibili.com/x/player/playurl?bvid=\(part.bvid)&cid=\(part.cid)&qn=64&fnval=1&fnver=0&platform=html5&high_quality=1"
+            prefix = "Bilibili_\(part.bvid)_P\(page)"
         case .douyin(let id):
             address = "https://www.iesdouyin.com/share/video/\(id)/"
             prefix = "Douyin_" + id
@@ -40,14 +58,20 @@ final class Downloader: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
         default: throw Failure.noVideo
         }
 
-        let (bytes, response) = try await session.bytes(for: request(URL(string: address)!))
+        let data = try await metadata(address, source: source)
+        return (source, prefix, try source.videos(in: data))
+    }
+
+    private func metadata(_ address: String, source: Source) async throws -> Data {
+        guard let url = URL(string: address) else { throw Failure.invalid }
+        let (bytes, response) = try await session.bytes(for: request(url, source: source))
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw Failure.unavailable }
         var data = Data()
         for try await byte in bytes {
             guard data.count < 4 * 1024 * 1024 else { throw Failure.unavailable }
             data.append(byte)
         }
-        return (source, prefix, try source.videos(in: data))
+        return data
     }
 
     func download(_ initial: URL, source: Source) async throws -> URL {
@@ -55,14 +79,15 @@ final class Downloader: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
         for _ in 0...4 {
             try Task.checkCancellation()
             guard source.accepts(url) else { throw Failure.unavailable }
-            var req = request(url)
+            var req = request(url, source: source)
             req.setValue("identity", forHTTPHeaderField: "Accept-Encoding")
             if case .douyin = source { req.setValue("https://www.iesdouyin.com/", forHTTPHeaderField: "Referer") }
             let (file, response) = try await session.download(for: req)
             defer { try? FileManager.default.removeItem(at: file) }
             guard let http = response as? HTTPURLResponse else { throw Failure.unavailable }
-            if case .douyin = source, (300...399).contains(http.statusCode),
+            if [301, 302, 303, 307, 308].contains(http.statusCode),
                let raw = http.value(forHTTPHeaderField: "Location"), let next = URL(string: raw) {
+                if case .x = source { throw Failure.unavailable }
                 url = next
                 continue
             }

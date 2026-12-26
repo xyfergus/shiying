@@ -187,7 +187,7 @@ struct Home: View {
         .background(Color(uiColor: .systemGroupedBackground).ignoresSafeArea())
         .tint(scheme == .dark ? .mint : green)
         .alert("使用说明", isPresented: $help) { Button("知道了") {} } message: {
-            Text("复制 X 链接或抖音分享文案，回到拾影点下载按钮。保存后在「照片」中查看。")
+            Text("复制 X、抖音或 B 站的视频链接或分享文案，回到拾影点下载按钮。保存后在「照片」中查看。")
         }
         .sheet(item: $selected) { movie in Player(url: movie.id) }
         #if DEBUG && targetEnvironment(simulator)

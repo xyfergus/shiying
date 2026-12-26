@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">拾影</string>
     <string name="help">使用说明</string>
-    <string name="help_body">复制 X 链接或抖音分享文案，回到拾影点下载按钮。保存后在相册「拾影」中查看。</string>
+    <string name="help_body">复制 X、抖音或 B 站的视频链接或分享文案，回到拾影点下载按钮。B 站多分 P 视频只保存链接指定的一 P，默认第 1 P。保存后在相册「拾影」中查看。</string>
     <string name="understood">知道了</string>
     <string name="paste_save">下载复制链接的视频</string>
     <string name="save">下载</string>
@@ -9,8 +9,8 @@
     <string name="folder">Movies / 拾影</string>
     <string name="empty">保存的视频会显示在这里</string>
     <string name="recent_error">暂时无法读取最近保存的视频</string>
-    <string name="invalid_link">请复制 X 帖子链接，或含有链接的抖音分享文案。</string>
-    <string name="no_clip">剪贴板中没有文字，请先复制链接或抖音分享文案。</string>
+    <string name="invalid_link">请复制 X、抖音或 B 站的视频链接或分享文案。</string>
+    <string name="no_clip">剪贴板中没有文字，请先复制视频链接或分享文案。</string>
     <string name="busy_share">请在当前下载结束后再分享链接。</string>
     <string name="unable_to_start">无法启动下载，请重新打开应用后再试。</string>
     <string name="player_error">无法播放，请在相册的「拾影」中打开。</string>

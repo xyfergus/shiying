@@ -106,7 +106,11 @@ public final class SaveService extends Service {
             stopSelf();
             return START_NOT_STICKY;
         }
-        String checking = post.kind == PostLink.Kind.X ? "正在检测 X 帖子…" : "正在检测抖音作品…";
+        String checking = switch (post.kind) {
+            case X -> "正在检测 X 帖子…";
+            case BILIBILI, BILIBILI_SHORT -> "正在检测 B 站视频…";
+            default -> "正在检测抖音作品…";
+        };
         State initial = new State(Phase.BUSY, checking, "查找可保存的视频", -1);
         try {
             startForeground(NOTIFICATION_ID, notification(initial));
@@ -135,8 +139,9 @@ public final class SaveService extends Service {
         int saved = 0;
         int existing = 0;
         try {
-            PostLink post = client.expand(link);
-            List<VideoPost.Video> videos = client.resolve(post);
+            DownloadClient.Resolved resolved = client.resolve(link);
+            PostLink post = resolved.post();
+            List<VideoPost.Video> videos = resolved.videos();
             if (videos.isEmpty()) {
                 if (post.kind != PostLink.Kind.X) {
                     return new State(Phase.EMPTY, "这是一条抖音图文作品", "暂不支持保存图集或动态照片。", -1);
@@ -189,8 +194,11 @@ public final class SaveService extends Service {
     private static String message(Exception e, PostLink link) {
         if (e instanceof Problem) return e.getMessage();
         if (e instanceof IOException) {
-            return link.kind == PostLink.Kind.X ? "连接失败，请检查网络是否能访问解析服务和 X 视频。"
-                    : "无法连接抖音分享页或视频服务器，请检查网络后重试。";
+            return switch (link.kind) {
+                case X -> "连接失败，请检查网络是否能访问解析服务和 X 视频。";
+                case BILIBILI, BILIBILI_SHORT -> "无法连接 B 站，请检查网络后重试。";
+                default -> "无法连接抖音分享页或视频服务器，请检查网络后重试。";
+            };
         }
         return "无法写入相册，请检查手机存储空间后重试。";
     }

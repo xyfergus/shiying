@@ -25,11 +25,15 @@ jobs:
           if-no-files-found: error
   live:
     runs-on: macos-15
-    timeout-minutes: 8
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - name: Check Swift parsers
         run: bash ios/Tests/checks.sh
+      - name: Public Bilibili media smoke test
+        timeout-minutes: 2
+        continue-on-error: true
+        run: ios/.build/checks https://b23.tv/BV17E411V7mB
       - name: Public X media smoke test
         timeout-minutes: 3
         continue-on-error: true
