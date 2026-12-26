@@ -81,7 +81,8 @@ enum Source: Equatable {
         switch self {
         case .x: return host == "video.twimg.com" && url.pathExtension.lowercased() == "mp4"
         case .bilibili:
-            return (host.hasSuffix(".bilivideo.com") || host.hasSuffix(".bilivideo.cn")) &&
+            return (host.hasSuffix(".bilivideo.com") || host.hasSuffix(".bilivideo.cn") ||
+                    host == "upos-hz-mirrorakam.akamaized.net") &&
                 url.pathExtension.lowercased() == "mp4"
         case .douyin:
             if host.hasSuffix(".douyinvod.com") { return url.pathExtension.lowercased() != "m3u8" }
@@ -121,6 +122,12 @@ enum Source: Equatable {
         case .bilibili:
             let info = try biliData(data)
             if enabled(info["is_preview"]) || enabled(info["is_pay_preview"]) || enabled(info["is_drm"]) { throw Failure.blocked }
+            #if os(macOS)
+            // Command-line media checks only. Never log paths, query strings or share text.
+            let segments = info["durl"] as? [Object] ?? []
+            let primary = URL(string: segments.first?["url"] as? String ?? "")
+            print("Bilibili segments \(segments.count), source \(primary?.scheme ?? "-") \(primary?.host ?? "-"), format \(primary?.pathExtension ?? "-")")
+            #endif
             guard let parts = info["durl"] as? [Object], parts.count == 1 else { throw Failure.noMP4 }
             let part = parts[0]
             let links = candidates([part["url"] as? String ?? ""] + (part["backup_url"] as? [String] ?? []))

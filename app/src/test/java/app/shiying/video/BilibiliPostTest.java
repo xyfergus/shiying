@@ -70,6 +70,8 @@ public class BilibiliPostTest {
         String file = "{\"url\":\"" + FILE + "\",\"backup_url\":[\"" + FILE + "\",\"" + backup + "\"]}";
         String play = "{\"code\":0,\"data\":{\"durl\":[" + file + "]}}";
         assertEquals(List.of(FILE, backup), BilibiliPost.parse(play).get(0).urls);
+        String overseas = "https://upos-hz-mirrorakam.akamaized.net/upgcxcode/main.mp4?foo=1";
+        assertEquals(List.of(overseas, backup), BilibiliPost.parse(play.replace(FILE, overseas)).get(0).urls);
         for (String json : new String[] {play.replace("durl", "dash"), play.replace(file, file + "," + file),
                 play.replace(".mp4", ".m4s"), play.replace("\"durl\"", "\"is_preview\":true,\"durl\""),
                 play.replace("\"durl\"", "\"is_drm\":1,\"durl\"")}) {
@@ -81,7 +83,8 @@ public class BilibiliPostTest {
         DownloadClient client = new DownloadClient();
         for (String address : new String[] { "https://video.twimg.com/a.mp4", "https://bilivideo.com.evil/a.mp4",
                 "https://a.bilivideo.com@evil.example/a.mp4", "https://a.bilivideo.com:8443/a.mp4",
-                "http://a.bilivideo.com/b.mp4", "https://a.bilivideo.com/b.m3u8" }) {
+                "http://a.bilivideo.com/b.mp4", "https://a.bilivideo.com/b.m3u8",
+                "https://other.akamaized.net/a.mp4", "https://upos-hz-mirrorakam.akamaized.net.evil/a.mp4" }) {
             assertFalse(BilibiliPost.isVideoUrl(address));
             assertThrows(Problem.class, () -> client.download(PostLink.extract(URL), address,
                     new ByteArrayOutputStream(), (bytes, total) -> {}));

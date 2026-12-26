@@ -98,7 +98,8 @@ record BilibiliPost(PostLink link, String cid) {
                     || !uri.getHost().equalsIgnoreCase(uri.getRawAuthority())
                     || uri.getRawFragment() != null) return false;
             String host = uri.getHost().toLowerCase(Locale.ROOT);
-            return (host.endsWith(".bilivideo.com") || host.endsWith(".bilivideo.cn"))
+            return (host.endsWith(".bilivideo.com") || host.endsWith(".bilivideo.cn")
+                    || host.equals("upos-hz-mirrorakam.akamaized.net"))
                     && uri.getRawPath().toLowerCase(Locale.ROOT).endsWith(".mp4");
         } catch (IllegalArgumentException e) {
             return false;

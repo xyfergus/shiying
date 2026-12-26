@@ -33,6 +33,8 @@ import Foundation
         let play = #"{"code":0,"data":{"durl":[{"url":"https://a.bilivideo.com/main.mp4?x=1","backup_url":["http://a.bilivideo.com/unsafe.mp4","https://a.bilivideo.com.evil.test/a.mp4","https://b.bilivideo.cn/b.mp4"]}]}}"#
         let files = try bv.videos(in: Data(play.utf8))
         precondition(files.count == 1 && files[0].map(\.lastPathComponent) == ["main.mp4", "b.mp4"])
+        precondition(bv.accepts(URL(string: "https://upos-hz-mirrorakam.akamaized.net/upgcxcode/main.mp4")!))
+        precondition(!bv.accepts(URL(string: "https://other.akamaized.net/main.mp4")!))
         let preview = play.replacingOccurrences(of: #""durl""#, with: #""is_preview":true,"durl""#)
         do { _ = try bv.videos(in: Data(preview.utf8)); fatalError("preview") } catch Failure.blocked {}
         for response in [#"{"code":0,"data":{"dash":{}}}"#,
