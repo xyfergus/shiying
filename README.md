@@ -1,11 +1,11 @@
 # 拾影
 
-[下载最新版 APK 和 IPA](https://github.com/xyfergus/shiying/releases/latest) · [iPhone 安装说明](ios/README.md)
+[下载最新版 APK](https://github.com/xyfergus/shiying/releases/latest)
 
 复制 X、抖音或 B 站的视频链接或分享文案，打开拾影，点击 **下载复制链接的视频**。保存成功时会短暂弹出提示。
 
 - Android 10 及以上支持直接安装 APK。
-- iOS 16 及以上请看 [iOS 工程和安装说明](ios/README.md)。未签名的真机构建需要通过 Xcode 签名，模拟器包仅用于 Mac 上的 iOS 模拟器。
+- iOS 版已暂停开发，保留[历史工程和安装说明](ios/README.md)。后续版本仅发布安卓 APK。
 
 ## 安卓使用
 
@@ -63,9 +63,9 @@
 
 ## 发布新版本
 
-同步更新安卓和 iOS 的版本号，递增构建号，提交并推送到 main。发布机需要已登录的 GitHub CLI、Python 3、JDK、Android SDK Build Tools 36.0.0 和原安卓签名文件。
+更新 `app/build.gradle` 中的 `versionName`，递增 `versionCode`，提交并推送到 main。发布机需要已登录的 GitHub CLI、Python 3、JDK、Android SDK Build Tools 36.0.0 和原安卓签名文件。
 
 - 运行 `python scripts/release.py` 构建并预览，结果在 `dist/v版本号/`。
-- 运行 `python scripts/release.py --publish` 构建并发布。安卓用本机密钥签名，iOS 由 GitHub Actions 构建。脚本将真机版打成未签名 IPA，和 APK、校验文件一起上传，核验后公开发布。
+- 运行 `python scripts/release.py --publish` 构建并发布。脚本检查安卓单元测试和 Lint 结果，核对 APK 版本与正式签名，仅上传 APK 和 SHA-256 校验文件，核验后公开发布。
 
 若上传校验失败，请检查 GitHub 草稿，避免重复创建同名版本。

@@ -11,7 +11,7 @@
 
 ## 真机安装
 
-在 [最新版下载页](https://github.com/xyfergus/shiying/releases/latest) 点击「下载 IPA」。IPA 需要自行签名后才能安装到 iPhone。GitHub 构建产物中的 `Shiying-iphoneos-unsigned.zip` 是未签名真机构建，无法直接安装。要在自己的 iPhone 上运行，请在 Mac 的 Xcode 中打开 `Shiying.xcodeproj`，选择 Shiying 目标，在 Signing & Capabilities 中指定自己的 Team 和可用的唯一 Bundle Identifier，连接 iPhone 后运行。工程无需外部依赖。
+iOS 版已暂停开发，可在[历史发布页](https://github.com/xyfergus/shiying/releases)查找含 IPA 的旧版本。IPA 需要自行签名后才能安装到 iPhone。GitHub 构建产物中的 `Shiying-iphoneos-unsigned.zip` 是未签名真机构建，无法直接安装。要在自己的 iPhone 上运行，请在 Mac 的 Xcode 中打开 `Shiying.xcodeproj`，选择 Shiying 目标，在 Signing & Capabilities 中指定自己的 Team 和可用的唯一 Bundle Identifier，连接 iPhone 后运行。工程无需外部依赖。
 
 ## 开发验证
 
